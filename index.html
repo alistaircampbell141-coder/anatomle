@@ -264,7 +264,7 @@ import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
   var BASE="https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/";
   var SYS={skin:["#cdb590",.045,.42,0,"#8a6f4a"],skeleton:["#e9e0c8",.12,.6,1,"#6b5f45"],muscles:["#d98a80",.12,.5,1,"#a8453b"],vessels:["#e06a6a",.22,.6,2,"#b3261e"]};
   var LIGHT=false,GM=[];
-  var ORG=["#e6d49c",.12,.55,"#b39640"];
+  var ORG=["#e6d49c",.12,.55,"#e6d49c"];
   var OPEN={skin:1,skeleton:1,muscles:0,vessels:0};
   var GV="varying vec3 vN;\nvarying vec3 vV;\nvoid main(){\nvec4 mv=modelViewMatrix*vec4(position,1.0);\nvN=normalize(normalMatrix*normal);\nvV=-mv.xyz;\ngl_Position=projectionMatrix*mv;\n}";
   var GF="uniform vec3 uColor;\nuniform float uBase;\nuniform float uRim;\nvarying vec3 vN;\nvarying vec3 vV;\nvoid main(){\nfloat f=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);\ngl_FragColor=vec4(uColor,uBase+f*uRim);\n#include <colorspace_fragment>\n}";
