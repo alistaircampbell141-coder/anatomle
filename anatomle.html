@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anatomle</title>
+<style>
+:root{
+  --bg:#000;--panel:#0d0d0d;--ink:#f2f2f2;--mute:#9a9a9a;--accent:#fff;--rule:#2a2a2a;--good:#4ade80;--on:#000;--plate1:#232323;--plate2:#000;--tagfg:#000;--tagbg:rgba(255,255,255,.92);--tagbd:#fff;--mode:dark;--organ:#888;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+:root[data-theme="light"]{--bg:#fff;--panel:#fff;--ink:#000;--mute:#555;--accent:#000;--rule:#d9d9d9;--good:#15803d;--on:#fff;--plate1:#fff;--plate2:#efefef;--tagfg:#fff;--tagbg:rgba(0,0,0,.85);--tagbd:#000;--mode:light;}
+@media (prefers-color-scheme:light){
+  :root[data-theme="auto"]{--bg:#fff;--panel:#fff;--ink:#000;--mute:#555;--accent:#000;--rule:#d9d9d9;--good:#15803d;--on:#fff;--plate1:#fff;--plate2:#efefef;--tagfg:#fff;--tagbg:rgba(0,0,0,.85);--tagbd:#000;--mode:light;}
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--serif)}
+button,select,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:10px 18px 36px}
+.meta{display:flex;justify-content:space-between;gap:10px;font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding:6px 0}
+h1{font-size:clamp(36px,7vw,58px);font-style:italic;font-weight:700;letter-spacing:-.02em;line-height:1;margin:14px 0 2px;text-align:center}
+.tagline{text-align:center;font-style:italic;color:var(--mute);margin:0 0 12px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:4px double var(--ink);border-bottom:1px solid var(--ink);padding:8px 0}
+.tabs,.tools{display:flex;gap:6px;align-items:center}
+.tabs button{font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1.5px solid var(--ink);background:none;padding:8px 12px;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ic{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:none;cursor:pointer;font-size:17px;padding:0}
+.page{display:grid;gap:0 40px}
+@media (min-width:900px){.page{grid-template-columns:1.6fr 1fr;align-items:start}.disk{height:min(78vh,760px)!important}}
+.sec{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:5px;margin:16px 0 12px}
+.sec span{color:var(--accent);margin-right:6px}
+.disk{position:relative;height:min(70vh,600px);border:1px solid var(--ink);box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--ink);background:radial-gradient(ellipse at 50% 38%,var(--plate1),var(--plate2) 78%);overflow:hidden;touch-action:none;cursor:grab;margin:6px 5px}
+#cv{width:100%;height:100%;display:block}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);font:600 11px var(--mono);color:var(--tagfg);background:var(--tagbg);border:1px solid var(--tagbd);padding:0 5px;white-space:nowrap}
+#nogl{position:absolute;left:0;right:0;top:45%;text-align:center;margin:0;color:var(--mute);font-style:italic;padding:0 16px}
+.fig{font-size:14px;color:var(--mute);margin:12px 0 0}
+.fig b{color:var(--ink);font-style:italic}
+.layers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.layers button{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--ink);background:none;padding:6px 10px;cursor:pointer}
+.layers button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);margin-bottom:14px}
+.strip div{padding:8px 4px;text-align:center;border-left:1px solid var(--ink)}
+.strip div:first-child{border-left:0}
+.strip b{display:block;font-size:26px;line-height:1.2}
+.strip span{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.entry{position:relative;margin-top:14px}
+form{display:flex;border:1px solid var(--ink);background:var(--panel)}
+input{flex:1;min-width:0;font:italic 19px var(--serif);background:transparent;border:0;padding:10px 12px}
+.go{border:0;border-left:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:12px var(--mono);letter-spacing:.16em;text-transform:uppercase;padding:0 18px;cursor:pointer}
+#sug{list-style:none;margin:2px 0 0;padding:0;position:absolute;left:0;right:0;z-index:5;background:var(--panel);border:1px solid var(--ink)}
+#sug li button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;background:none;cursor:pointer;font-style:italic;font-size:18px}
+#sug li button:hover,#sug li button:focus-visible{background:var(--rule)}
+#msg{min-height:1.5em;margin:6px 2px 0;color:var(--accent);font-style:italic;font-size:15px}
+.closest{margin:0 2px 8px;font-size:15px;color:var(--mute);font-style:italic}
+.win{background:var(--panel);border:1px solid var(--good);box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px var(--good);padding:16px;margin:10px 0}
+.win p{margin:4px 0}
+.win .again{margin-top:12px;font-style:italic}
+.win button.primary{background:var(--ink);color:var(--bg)}
+.win button,dialog button.btn{margin-top:8px;border:1px solid var(--ink);background:none;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+.sub{display:flex;gap:14px;margin:8px 0 0}
+.sub button{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:4px 0;font:12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.key{display:flex;align-items:center;gap:8px;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+.key .legend{flex:1;margin:0;height:10px;border:1px solid var(--ink)}
+.ledhead{display:flex;justify-content:space-between;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--ink);padding-bottom:4px}
+ol{list-style:none;margin:0;padding:0}
+li.g{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule)}
+li.g i{width:18px;height:18px;border:1px solid var(--ink)}
+li.g span{font-style:italic;font-size:19px}
+li.g small{font:13px var(--mono)}
+.empty{color:var(--mute);font-style:italic;font-size:15px}
+.credit{font-size:11px;line-height:1.45;color:var(--mute);margin-top:30px;border-top:1px solid var(--ink);padding-top:10px}
+dialog{border:1px solid var(--ink);padding:22px;max-width:440px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);font-family:var(--serif)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 10px;font-size:26px;font-style:italic}
+.x{float:right;border:0;background:none;font-size:24px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px}
+.stats b{display:block;font-size:28px}
+.stats span{font:10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.legend{height:14px;margin:8px 0 2px}
+.lg{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mute)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+select{padding:6px;background:var(--bg);border:1px solid var(--ink)}
+input[type="checkbox"]{flex:none;width:20px;height:20px;padding:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="meta"><span id="mDate"></span><span id="mNo"></span></div>
+  <h1>Anatomle</h1>
+  <p class="tagline">A daily puzzle of the human body</p>
+  <nav class="nav" aria-label="Game">
+    <div class="tabs">
+      <button id="daily" aria-pressed="true">Daily</button>
+      <button id="practice" aria-pressed="false">Practice</button>
+    </div>
+    <div class="tools">
+      <button class="ic" id="bHelp" aria-label="How to play">?</button>
+      <button class="ic" id="bStats" aria-label="Statistics">&#128202;</button>
+      <button class="ic" id="bSet" aria-label="Settings">&#9881;</button>
+    </div>
+  </nav>
+</header>
+
+<div class="page">
+  <section class="plate-col" aria-labelledby="h1s">
+    <h2 class="sec" id="h1s"><span>I.</span>The specimen</h2>
+    <div class="disk">
+      <canvas id="cv" role="img" aria-label="Rotatable 3D human body. Guessed organs are colored by how close they are to the mystery organ."></canvas>
+      <div id="tags"></div>
+      <p id="nogl">Loading 3D model…</p>
+    </div>
+    <div class="entry">
+      <form id="form" autocomplete="off">
+        <input id="guess" placeholder="Name an organ…" aria-label="Organ name" enterkeyhint="go" autocapitalize="off">
+        <button class="go" type="submit">Enter</button>
+      </form>
+      <ul id="sug" hidden></ul>
+      <p id="msg" role="status"></p>
+    </div>
+    <p class="closest" id="closest"></p>
+    <div class="win" id="win" hidden></div>
+    <div class="sub"><button id="hint">Hint</button><button id="giveup">Give up</button></div>
+    <div class="layers" role="group" aria-label="Layers">
+      <button data-l="skin" aria-pressed="true">Skin</button>
+      <button data-l="skeleton" aria-pressed="true">Skeleton</button>
+      <button data-l="muscles" aria-pressed="false">Muscles</button>
+      <button data-l="vessels" aria-pressed="false">Vessels</button>
+      <button id="tMode" aria-pressed="false">Drag: Rotate</button>
+      <button id="tSpin" aria-pressed="true">Spin</button>
+      <button id="tReset" aria-pressed="false">Reset view</button>
+    </div>
+    <p class="fig"><b id="figTitle">Fig. D — Today’s specimen</b>. Anterior view. Grab the body to turn it, or switch to Move to slide it around. Pinch or scroll to zoom; double-tap to reset.</p>
+  </section>
+
+  <section class="play-col" aria-labelledby="h2s">
+    <h2 class="sec" id="h2s"><span>II.</span>The ledger</h2>
+    <div class="strip">
+      <div><b id="nGuess">0</b><span>Guesses</span></div>
+      <div><b id="nBest">–</b><span>Closest</span></div>
+      <div><b id="nStreak">0</b><span>Streak</span></div>
+    </div>
+    <div class="key"><span>70+ cm</span><div class="legend" id="legend2"></div><span>Touching</span></div>
+    <div class="ledhead"><span id="gh">Guesses</span><span>Distance</span></div>
+    <ol id="list"></ol>
+    <p class="empty" id="empty">No entries in the ledger yet. Name any organ to begin; red is close, white is far.</p>
+  </section>
+</div>
+
+<p class="credit">Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0); female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY 4.0); female body: MakeHuman (CC0). Modified by open-anatomy-3d (<a href="https://github.com/MervinR07/open-anatomy-3d" style="color:inherit">github.com/MervinR07/open-anatomy-3d</a>), CC BY 4.0. For education only, not for diagnosis.</p>
+</div>
+
+<dialog id="dHelp"><button class="x" aria-label="Close" data-close>&times;</button>
+  <h2>How to play</h2>
+  <p>Find the mystery organ in as few guesses as you can. There is no limit on guesses. Drag to rotate the body. Tap the Drag button to switch to Move and slide it around; two fingers or Shift-drag also move it. Pinch or scroll to zoom, and double-tap to reset. Use the layer buttons to show skin, skeleton, muscles, or vessels.</p>
+  <p>Each guess lights up on the body in a color that shows how close it is to the mystery organ. Deep red means touching or very close, orange and yellow mean a few centimeters away, and white means far away (70 cm or more).</p>
+  <div class="legend" id="legend"></div><div class="lg"><span>Far</span><span>Close</span></div>
+  <p>Distance is measured in centimeters between the edges of the two organs, so neighbors show as touching. A new mystery organ arrives every day, and Practice mode gives you unlimited rounds.</p>
+</dialog>
+<dialog id="dStats"><button class="x" aria-label="Close" data-close>&times;</button>
+  <h2>Statistics</h2>
+  <div class="stats" id="statGrid"></div>
+  <p class="empty">Only Daily games count toward your stats.</p>
+</dialog>
+<dialog id="dSet"><button class="x" aria-label="Close" data-close>&times;</button>
+  <h2>Settings</h2>
+  <div class="set"><label for="sTheme">Theme</label><select id="sTheme"><option value="dark">Dark (default)</option><option value="light">Light</option><option value="auto">Match device</option></select></div>
+  <div class="set"><label for="sSex">Body model</label><select id="sSex"><option value="male">Male</option><option value="female">Female</option></select></div>
+  <div class="set"><label for="sCb">Color-blind friendly colors</label><input type="checkbox" id="sCb" style="flex:none"></div>
+</dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+(function(){
+  var ALL=[
+    {k:"adrenal_l",n:"Left adrenal gland",s:"endocrine system"},
+    {k:"adrenal_r",n:"Right adrenal gland",s:"endocrine system"},
+    {k:"appendix",n:"Appendix",s:"digestive system"},
+    {k:"brain",n:"Brain",s:"nervous system"},
+    {k:"brainstem",n:"Brainstem",s:"nervous system"},
+    {k:"bronchi",n:"Bronchi",s:"respiratory system",a:["bronchus","bronchial tubes"]},
+    {k:"cerebellum",n:"Cerebellum",s:"nervous system"},
+    {k:"diaphragm",n:"Diaphragm",s:"respiratory system"},
+    {k:"esophagus",n:"Esophagus",s:"digestive system",a:["oesophagus","food pipe"]},
+    {k:"eye_l",n:"Left eye",s:"sensory system"},
+    {k:"eye_r",n:"Right eye",s:"sensory system"},
+    {k:"gallbladder",n:"Gallbladder",s:"digestive system",a:["bile duct"]},
+    {k:"heart",n:"Heart",s:"circulatory system"},
+    {k:"kidney_l",n:"Left kidney",s:"urinary system"},
+    {k:"kidney_r",n:"Right kidney",s:"urinary system"},
+    {k:"colon",n:"Large intestine",s:"digestive system",a:["colon","large bowel"]},
+    {k:"larynx",n:"Larynx",s:"respiratory system",a:["voice box"]},
+    {k:"liver",n:"Liver",s:"digestive system"},
+    {k:"lung_l",n:"Left lung",s:"respiratory system"},
+    {k:"lung_r",n:"Right lung",s:"respiratory system"},
+    {k:"reproductive",n:"Male reproductive organs",s:"reproductive system",x:"m",a:["testis","testes","testicles"]},
+    {k:"pancreas",n:"Pancreas",s:"endocrine and digestive systems"},
+    {k:"pharynx",n:"Pharynx",s:"digestive and respiratory systems",a:["throat"]},
+    {k:"pituitary",n:"Pituitary gland",s:"endocrine system",a:["pituitary"]},
+    {k:"prostate",n:"Prostate",s:"reproductive system",x:"m"},
+    {k:"salivary_glands",n:"Salivary glands",s:"digestive system",a:["salivary gland"]},
+    {k:"small_intestine",n:"Small intestine",s:"digestive system",a:["small bowel"]},
+    {k:"spleen",n:"Spleen",s:"immune system"},
+    {k:"spinal_cord",n:"Spinal cord",s:"nervous system"},
+    {k:"stomach",n:"Stomach",s:"digestive system"},
+    {k:"thymus",n:"Thymus",s:"immune system"},
+    {k:"tongue",n:"Tongue",s:"digestive system"},
+    {k:"trachea",n:"Trachea",s:"respiratory system",a:["windpipe"]},
+    {k:"ureter_l",n:"Left ureter",s:"urinary system"},
+    {k:"ureter_r",n:"Right ureter",s:"urinary system"},
+    {k:"bladder",n:"Bladder",s:"urinary system",a:["urinary bladder"]},
+    {k:"breast_l",n:"Left breast",s:"reproductive system",x:"f"},
+    {k:"breast_r",n:"Right breast",s:"reproductive system",x:"f"},
+    {k:"fallopian_tubes",n:"Fallopian tubes",s:"reproductive system",x:"f",a:["uterine tubes"]},
+    {k:"ovary_l",n:"Left ovary",s:"reproductive system",x:"f"},
+    {k:"ovary_r",n:"Right ovary",s:"reproductive system",x:"f"},
+    {k:"uterus",n:"Uterus",s:"reproductive system",x:"f",a:["womb"]},
+    {k:"vagina",n:"Vagina",s:"reproductive system",x:"f"}
+  ];
+  var O=ALL.slice();
+  function nm(o){return[o.n].concat(o.a||[]).join("|").toLowerCase()}
+  var MAXD=60,CM=1;
+  var WARM=[[255,30,45],[255,95,20],[255,165,0],[255,225,60],[255,248,190],[255,255,255]];
+  var CB=[[255,230,0],[160,220,40],[0,200,150],[0,140,220],[120,100,230],[255,255,255]];
+  var SQ=["🟥","🟧","🟨","⬜"],SQCB=["🟨","🟩","🟦","⬜"];
+  var $=function(i){return document.getElementById(i)};
+  var K="anatomle-v3",S={};
+  try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+  S.st=S.st||{p:0,w:0,s:0,m:0};S.set=S.set||{theme:"dark",unit:"cm",cb:false};
+  function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+  var mode,target,guesses,done,won,hinted,els={};
+
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+  function pickDaily(){var h=0,s="anatomle"+today();for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var P=O.filter(function(o){return!o.x});return P[h%P.length]}
+  function pickRandom(){var P=O.filter(function(o){return!o.x}),t;do{t=P[Math.floor(Math.random()*P.length)]}while(t===target&&P.length>1);return t}
+  function dist(a,b){
+    if(a===b)return 0;
+    var A=a.pts,B=b.pts;
+    if(A&&B&&A.length&&B.length){
+      var m=1e9;
+      for(var i=0;i<A.length;i+=3){var x=A[i],y=A[i+1],z=A[i+2];for(var j=0;j<B.length;j+=3){var dx=x-B[j],dy=y-B[j+1],dz=z-B[j+2],q=dx*dx+dy*dy+dz*dz;if(q<m)m=q}}
+      return Math.max(0,Math.sqrt(m)*100-1);
+    }
+    if(!a.ctr||!b.ctr)return 99;
+    return Math.max(0,a.ctr.distanceTo(b.ctr)-a.rad-b.rad)*100;
+  }
+  function fmt(d){if(d<1.5)return"Touching";var c=d*CM;return Math.round(c)+" cm"}
+  function heat(d){
+    var P=S.set.cb?CB:WARM;if(LIGHT)P=P.slice(0,-1).concat([[214,214,214]]);var t=Math.min(1,(1-Math.exp(-d/20))/(1-Math.exp(-70/20)))*(P.length-1),i=Math.min(Math.floor(t),P.length-2),f=t-i,a=P[i],b=P[i+1];
+    return"rgb("+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*f)}).join(",")+")";
+  }
+  function sq(d){var a=S.set.cb?SQCB:SQ;return d<8?a[0]:d<20?a[1]:d<38?a[2]:a[3]}
+
+  var scene,cam,ren,pivot,root,cv,V,cur=null,cache={},tags=[],H=1.75,yaw=0,pitch=.05,px=0,py=0,drag="rot",zoom=4,zmin=1.2,zmax=6,auto=true,lw=0,lh=0;
+  var BASE="https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/";
+  var SYS={skin:["#cdb590",.045,.42,0,"#8a6f4a"],skeleton:["#e9e0c8",.12,.6,1,"#6b5f45"],muscles:["#d98a80",.12,.5,1,"#a8453b"],vessels:["#e06a6a",.22,.6,2,"#b3261e"]};
+  var LIGHT=false,GM=[];
+  var ORG=["#e6d49c",.12,.55,"#b39640"];
+  var OPEN={skin:1,skeleton:1,muscles:0,vessels:0};
+  var GV="varying vec3 vN;\nvarying vec3 vV;\nvoid main(){\nvec4 mv=modelViewMatrix*vec4(position,1.0);\nvN=normalize(normalMatrix*normal);\nvV=-mv.xyz;\ngl_Position=projectionMatrix*mv;\n}";
+  var GF="uniform vec3 uColor;\nuniform float uBase;\nuniform float uRim;\nvarying vec3 vN;\nvarying vec3 vV;\nvoid main(){\nfloat f=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);\ngl_FragColor=vec4(uColor,uBase+f*uRim);\n#include <colorspace_fragment>\n}";
+  function ghost(c,base,rim,lc){var m=new THREE.ShaderMaterial({uniforms:{uColor:{value:new THREE.Color(LIGHT?lc:c)},uBase:{value:base},uRim:{value:rim}},vertexShader:GV,fragmentShader:GF,transparent:true,depthWrite:false});GM.push({m:m,d:c,l:lc});return m}
+  function plateTheme(){GM.forEach(function(g){g.m.uniforms.uColor.value.set(LIGHT?g.l:g.d)})}
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function GOOD(){return "#22c55e"}
+  function paint(o,c){
+    if(!o.mats)return;
+    o.mats.forEach(function(p){
+      if(c){p.solid.color.set(c);p.solid.emissive.set(c);p.mesh.material=p.solid}
+      else p.mesh.material=p.ghost;
+    });
+  }
+  function clearTags(){$("tags").innerHTML="";tags=[]}
+  function addTag(o){if(!o.ctr)return;var d=document.createElement("div");d.className="tag";d.textContent=o.n;$("tags").appendChild(d);tags.push({o:o,el:d})}
+  function sysOf(m){
+    for(var p=m;p;p=p.parent){var n=(p.name||"").toLowerCase();
+      if(n==="skin")return"skin";if(n==="skeleton")return"skeleton";if(n==="muscles")return"muscles";if(n==="vessels"||n==="nerves")return"vessels"}
+    return"muscles";
+  }
+  function prep(scene){
+    var inf={scene:scene,I:{},L:{skin:[],skeleton:[],muscles:[],vessels:[]}},LM={};
+    scene.updateMatrixWorld(true);
+    ALL.forEach(function(o){
+      var n=scene.getObjectByName(o.k);if(!n)return;
+      var b=new THREE.Box3().setFromObject(n),mats=[],gm=ghost(ORG[0],ORG[1],ORG[2],ORG[3]);
+      var sm=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0x000000,emissiveIntensity:.22,roughness:.55,metalness:0,side:THREE.DoubleSide});
+      n.traverse(function(m){if(m.isMesh){m.userData.org=1;if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();m.material=gm;m.renderOrder=3;mats.push({mesh:m,ghost:gm,solid:sm})}});
+      if(!mats.length)return;
+      var pts=[];
+      n.traverse(function(m){if(!m.isMesh||!m.geometry.attributes.position)return;var p=m.geometry.attributes.position,st=Math.max(1,Math.floor(p.count/300)),v=new THREE.Vector3();for(var i=0;i<p.count;i+=st){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);pts.push(v.x,v.y,v.z)}});
+      var c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());
+      inf.I[o.k]={mats:mats,ctr:c,rad:Math.min(.09,Math.pow(z.x*z.y*z.z,1/3)/2),pts:new Float32Array(pts)};
+    });
+    scene.traverse(function(m){
+      if(!m.isMesh||m.userData.org)return;
+      var s=sysOf(m),d=SYS[s];
+      if(!m.geometry.attributes.normal)m.geometry.computeVertexNormals();
+      LM[s]=LM[s]||ghost(d[0],d[1],d[2],d[4]);
+      m.material=LM[s];m.renderOrder=d[3];inf.L[s].push(m);
+    });
+    var B=new THREE.Box3().setFromObject(scene);
+    inf.c=B.getCenter(new THREE.Vector3());inf.h=B.getSize(new THREE.Vector3()).y||1.75;
+    return inf;
+  }
+  function bind(sex){
+    var inf=cache[sex];
+    if(cur)root.remove(cur.scene);
+    cur=inf;root.add(inf.scene);
+    root.position.set(-inf.c.x,-inf.c.y,-inf.c.z);
+    H=inf.h;zoom=H*2.3;zmin=H*.7;zmax=H*3.6;
+    ALL.forEach(function(o){var i=inf.I[o.k];o.mats=i?i.mats:null;o.ctr=i?i.ctr:null;o.rad=i?i.rad:0;o.pts=i?i.pts:null});
+    O=ALL.filter(function(o){return o.mats});
+    setLayers();
+  }
+  function setLayers(){
+    if(!cur)return;
+    Object.keys(cur.L).forEach(function(k){cur.L[k].forEach(function(m){m.visible=!!OPEN[k]})});
+  }
+  function setBody(sex,ok){
+    var msg=$("nogl");
+    var done=function(){bind(sex);msg.hidden=true;ok()};
+    if(cache[sex])return done();
+    msg.hidden=false;msg.textContent="Loading 3D model (about 8 MB)…";
+    var ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+    ld.load(BASE+"anatomy-"+sex+".glb",function(g){cache[sex]=prep(g.scene);done()},
+      function(e){msg.textContent="Loading 3D model… "+(e.loaded/1048576).toFixed(1)+" MB"},
+      function(){msg.textContent="Couldn’t load the 3D model. Check your internet connection and refresh the page."});
+  }
+  function resetView(){yaw=0;pitch=.05;px=0;py=0;zoom=H*2.3;auto=false;$("tSpin").setAttribute("aria-pressed","false")}
+  function buildBody(){
+    cv=$("cv");
+    try{ren=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){$("nogl").textContent="3D isn’t available on this device.";return false}
+    ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,.05,60);V=new THREE.Vector3();
+    scene.add(new THREE.HemisphereLight(0xffffff,0x556677,2.2));
+    var dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(.5,1,2);cam.add(dl);scene.add(cam);
+    pivot=new THREE.Group();root=new THREE.Group();pivot.add(root);scene.add(pivot);
+    var P={};
+    function clamp(z){return Math.max(zmin,Math.min(zmax,z))}
+    function spinOff(){auto=false;$("tSpin").setAttribute("aria-pressed","false")}
+    function pan(dx,dy){var k=2*zoom*Math.tan(.2618)/Math.max(1,cv.clientHeight),lim=H*.8;px=Math.max(-lim,Math.min(lim,px+dx*k));py=Math.max(-lim,Math.min(lim,py-dy*k))}
+    cv.style.cursor="grab";
+    cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);P[e.pointerId]=[e.clientX,e.clientY];spinOff();cv.style.cursor="grabbing"});
+    cv.addEventListener("pointermove",function(e){
+      var p=P[e.pointerId];if(!p)return;
+      var ids=Object.keys(P),nx=e.clientX,ny=e.clientY;
+      if(ids.length>=2){
+        var o=ids.filter(function(i){return i!=e.pointerId})[0],q=P[o];
+        zoom=clamp(zoom*Math.hypot(p[0]-q[0],p[1]-q[1])/Math.max(1,Math.hypot(nx-q[0],ny-q[1])));
+        pan((nx-p[0])/2,(ny-p[1])/2);
+      }else if(drag==="pan"||e.shiftKey||e.ctrlKey||(e.buttons&2)){pan(nx-p[0],ny-p[1])}
+      else{yaw+=(nx-p[0])*.01;pitch=Math.max(-1.2,Math.min(1.2,pitch+(ny-p[1])*.005))}
+      P[e.pointerId]=[nx,ny];
+    });
+    function up(e){delete P[e.pointerId];if(!Object.keys(P).length)cv.style.cursor="grab"}
+    cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+    cv.addEventListener("contextmenu",function(e){e.preventDefault()});
+    cv.addEventListener("dblclick",resetView);
+    cv.addEventListener("wheel",function(e){e.preventDefault();zoom=clamp(zoom*(1+e.deltaY*.001))},{passive:false});
+    (function loop(){
+      requestAnimationFrame(loop);
+      var w=cv.clientWidth,h=cv.clientHeight;
+      if(w&&(w!==lw||h!==lh)){lw=w;lh=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+      if(auto)yaw+=.004;
+      pivot.rotation.set(pitch,yaw,0);pivot.position.set(px,py,0);cam.position.set(0,0,zoom);cam.lookAt(0,0,0);
+      scene.updateMatrixWorld(true);
+      tags.forEach(function(t){V.copy(t.o.ctr);root.localToWorld(V);V.project(cam);t.el.style.left=(V.x*.5+.5)*w+"px";t.el.style.top=(-V.y*.5+.5)*h+"px"});
+      ren.render(scene,cam);
+    })();
+    return true;
+  }
+
+  function render(){
+    O.forEach(function(o){paint(o,null)});clearTags();
+    var sorted=guesses.slice().sort(function(a,b){return a.d-b.d});
+    guesses.forEach(function(g){
+      paint(g.o,g.d===0?GOOD():heat(g.d));addTag(g.o);
+    });
+    if(done&&!won){paint(target,GOOD());addTag(target)}
+    var ol=$("list");ol.innerHTML="";
+    sorted.forEach(function(g){
+      var li=document.createElement("li");li.className="g";var sw=document.createElement("i");sw.style.background=g.d===0?"var(--good)":heat(g.d);
+      var a=document.createElement("span"),b=document.createElement("small");
+      a.textContent=g.o.n;b.textContent=g.d===0?"Correct":fmt(g.d);
+      li.appendChild(sw);li.appendChild(a);li.appendChild(b);ol.appendChild(li);
+    });
+    $("empty").hidden=guesses.length>0;
+    $("nGuess").textContent=guesses.length;$("nBest").textContent=guesses.length?fmt(sorted[0].d):"–";$("nStreak").textContent=S.st.s;
+    $("gh").textContent=guesses.length?"Your guesses ("+guesses.length+"), closest first":"Your guesses";
+    $("closest").textContent=guesses.length&&!done?"Closest so far: "+sorted[0].o.n+" ("+fmt(sorted[0].d).toLowerCase()+")":"";
+    $("hint").hidden=$("giveup").hidden=done;
+    $("guess").disabled=done;
+  }
+  function showWin(){
+    var w=$("win");w.innerHTML="";
+    var h=document.createElement("p"),b=document.createElement("b");
+    b.textContent=won?"You found it: "+target.n+"!":"The mystery organ was the "+target.n.toLowerCase()+".";
+    h.appendChild(b);
+    var s=document.createElement("p");s.textContent=(won?"Solved in "+guesses.length+(guesses.length===1?" guess. ":" guesses. "):"")+"The "+target.n.toLowerCase()+" is part of the "+target.s+".";
+    w.appendChild(h);w.appendChild(s);
+    var sh=document.createElement("button");sh.textContent="Share result";
+    sh.onclick=function(){
+      var t="Anatomle "+(mode==="daily"?today():"practice")+" — "+(won?guesses.length+" guesses":"gave up")+"\n"+guesses.map(function(g){return g.d===0?"🟩":sq(g.d)}).join("");
+      try{navigator.clipboard.writeText(t);sh.textContent="Copied!"}catch(e){sh.textContent="Copy failed"}
+    };
+    w.appendChild(sh);
+    var q=document.createElement("p");q.className="again";
+    q.textContent=mode==="daily"?"Want another round? Play again in Practice mode, where new organs never run out. A new daily organ arrives tomorrow.":"Want another round?";
+    w.appendChild(q);
+    var nx=document.createElement("button");nx.textContent="Play again";nx.className="primary";nx.onclick=function(){start("practice")};
+    w.insertBefore(nx,sh);sh.style.marginLeft="8px";
+    w.hidden=false;
+  }
+  function finish(didWin){
+    done=true;won=didWin;
+    if(mode==="daily"){
+      var st=S.st;st.p++;if(didWin){st.w++;st.s++;st.m=Math.max(st.m,st.s);st.g=(st.g||0)+guesses.length}else st.s=0;
+      S.daily.done=true;S.daily.won=didWin;save();
+    }
+    showWin();render();
+  }
+  function submit(o){
+    if(done)return;
+    if(guesses.some(function(g){return g.o===o})){$("msg").textContent="You already guessed that organ.";return}
+    $("msg").textContent="";$("guess").value="";$("sug").hidden=true;
+    guesses.push({o:o,d:dist(o,target)});
+    if(mode==="daily"){S.daily.names=guesses.map(function(g){return g.o.n});save()}
+    if(o===target)finish(true);else render();
+  }
+  function start(m){
+    mode=m;done=won=hinted=false;
+    $("daily").setAttribute("aria-pressed",m==="daily");$("practice").setAttribute("aria-pressed",m==="practice");
+    $("win").hidden=true;$("msg").textContent="";$("figTitle").textContent=m==="daily"?"Fig. D — Today’s specimen":"Fig. P — Practice specimen";$("guess").value="";$("sug").hidden=true;
+    if(m==="daily"){
+      target=pickDaily();
+      if(!S.daily||S.daily.date!==today())S.daily={date:today(),names:[],done:false,won:false};
+      guesses=(S.daily.names||[]).map(function(n){var o=O.filter(function(x){return x.n===n})[0];return o?{o:o,d:dist(o,target)}:null}).filter(Boolean);
+      if(S.daily.done){done=true;won=S.daily.won;showWin()}
+    }else{target=pickRandom();guesses=[]}
+    render();
+  }
+
+  function sugg(){
+    var q=$("guess").value.trim().toLowerCase(),u=$("sug");u.innerHTML="";
+    if(!q){u.hidden=true;return}
+    var taken=guesses.map(function(g){return g.o});
+    var m=O.filter(function(o){return taken.indexOf(o)<0&&nm(o).indexOf(q)>-1}).sort(function(a,b){return(a.n.toLowerCase().indexOf(q)!==0)-(b.n.toLowerCase().indexOf(q)!==0)}).slice(0,6);
+    m.forEach(function(o){var li=document.createElement("li"),b=document.createElement("button");b.type="button";b.textContent=o.n;b.onclick=function(){submit(o)};li.appendChild(b);u.appendChild(li)});
+    u.hidden=!m.length;
+  }
+  $("guess").addEventListener("input",sugg);
+  $("form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var q=$("guess").value.trim().toLowerCase();if(!q)return;
+    var has=function(s){return O.filter(function(o){return nm(o).indexOf(s)>-1})};
+    if(!has(q).length&&q.slice(-1)==="s")q=q.slice(0,-1);
+    var ex=O.filter(function(o){return o.n.toLowerCase()===q})[0],c=has(q);
+    if(!ex&&c.length>1&&c.every(function(o){return /^(right|left) /i.test(o.n)}))return void($("msg").textContent="Choose the right or the left one.");
+    var pick=ex||O.filter(function(o){return o.n.toLowerCase().indexOf(q)===0})[0]||c[0];
+    if(!pick){$("msg").textContent="That organ isn’t in the game. Try a different name.";return}
+    submit(pick);
+  });
+  $("hint").onclick=function(){hinted=true;$("msg").textContent="Hint: it is part of the "+target.s+"."};
+  $("giveup").onclick=function(){if(confirm("Give up and reveal the answer?"))finish(false)};
+  $("daily").onclick=function(){start("daily")};
+  $("practice").onclick=function(){start("practice")};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-l]"),function(b){b.onclick=function(){var k=b.getAttribute("data-l"),on=b.getAttribute("aria-pressed")==="true";b.setAttribute("aria-pressed",!on);OPEN[k]=on?0:1;setLayers()}});
+  $("tReset").onclick=resetView;
+  $("tMode").onclick=function(){drag=drag==="rot"?"pan":"rot";this.textContent=drag==="rot"?"Drag: Rotate":"Drag: Move";this.setAttribute("aria-pressed",drag==="pan")};
+  $("tSpin").onclick=function(){auto=!auto;this.setAttribute("aria-pressed",auto)};
+
+  function mast(){
+    var d=new Date(),n=Math.max(1,Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,10,28))/864e5)+1);
+    $("mDate").textContent=d.toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+    $("mNo").textContent="No. "+n;
+  }
+  function legend(){var g="linear-gradient(90deg,"+[70,45,30,20,12,6,0].map(function(d){return heat(d)}).join(",")+")";$("legend").style.background=g;$("legend2").style.background=g}
+  function stats(){
+    var s=S.st,g=$("statGrid");g.innerHTML="";
+    [[s.p,"Played"],[s.p?Math.round(100*s.w/s.p):0,"Win %"],[s.s,"Streak"],[s.w?(s.g/s.w).toFixed(1):"–","Avg guesses"]].forEach(function(r){
+      var d=document.createElement("div"),b=document.createElement("b"),sp=document.createElement("span");b.textContent=r[0];sp.textContent=r[1];d.appendChild(b);d.appendChild(sp);g.appendChild(d)});
+  }
+  function applySet(){
+    document.documentElement.setAttribute("data-theme",S.set.theme||"dark");LIGHT=css("--mode")==="light";plateTheme();
+    $("sTheme").value=S.set.theme;$("sSex").value=S.set.sex||"male";$("sCb").checked=S.set.cb;legend();
+  }
+  $("sTheme").onchange=function(){S.set.theme=this.value;save();applySet();render()};
+  $("sCb").onchange=function(){S.set.cb=this.checked;save();legend();render()};
+  $("sSex").onchange=function(){S.set.sex=this.value;save();setBody(this.value,function(){start(mode)})};
+  $("bHelp").onclick=function(){$("dHelp").showModal()};
+  $("bStats").onclick=function(){stats();$("dStats").showModal()};
+  $("bSet").onclick=function(){$("dSet").showModal()};
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"),function(b){b.onclick=function(){b.parentNode.close()}});
+
+  mast();applySet();if(buildBody())setBody(S.set.sex||"male",function(){start("daily")});
+})();
+</script>
+</body>
+</html>
